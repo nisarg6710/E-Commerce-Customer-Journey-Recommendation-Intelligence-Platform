@@ -1,0 +1,12 @@
+
+[browser]
+gatherUsageStats = false
+
+[server]
+headless = true
+enableCORS = true
+enableXsrfProtection = true
+maxUploadSize = 50
+
+[client]
+showErrorDetails = "type"

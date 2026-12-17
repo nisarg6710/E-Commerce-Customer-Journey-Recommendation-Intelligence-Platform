@@ -403,19 +403,21 @@ Open:
 
 `http://localhost:8501`
 
+
 ## 10. Docker Deployment
 
-The dashboard can also run in a Docker container while continuing to retrieve analytical data from Databricks.
+The Streamlit dashboard runs in a Docker container and retrieves analytical data from Databricks through the Databricks SQL Connector.
 
 ### Prerequisites
 
 - Docker Desktop or Docker Engine.
-- A configured `.env` file.
+- A configured `.env` file containing the Databricks connection credentials.
+- Docker Compose is not required.
 
-### Step 1 — Build the image
+### Step 1 — Build the Docker image
 
 ```bash
-docker build -t ecommerce-intelligence-dashboard:latest .
+docker build -t ecommerce-intelligence-dashboard:v5 .
 ```
 
 ### Step 2 — Start the container
@@ -423,24 +425,35 @@ docker build -t ecommerce-intelligence-dashboard:latest .
 ```bash
 docker run -d \
   --name ecommerce-dashboard \
+  --restart unless-stopped \
   -p 8501:8501 \
   --env-file .env \
-  ecommerce-intelligence-dashboard:latest
+  ecommerce-intelligence-dashboard:v5
 ```
 
 For Windows CMD, use:
 
 ```cmd
-docker run -d --name ecommerce-dashboard -p 8501:8501 --env-file .env ecommerce-intelligence-dashboard:latest
+docker run -d --name ecommerce-dashboard --restart unless-stopped -p 8501:8501 --env-file .env ecommerce-intelligence-dashboard:v5
 ```
 
-### Step 3 — Verify deployment
+### Step 3 — Access the dashboard
+
+Open:
+
+```text
+http://localhost:8501
+```
+
+### Step 4 — Verify deployment
+
+Check the running container:
 
 ```bash
 docker ps
 ```
 
-Check the container health:
+Check container health:
 
 ```bash
 docker inspect --format="{{.State.Health.Status}}" ecommerce-dashboard
@@ -452,6 +465,21 @@ Expected result:
 healthy
 ```
 
+Check the image, restart policy, and health status:
+
+```bash
+docker inspect ecommerce-dashboard --format="Image={{.Config.Image}} RestartPolicy={{.HostConfig.RestartPolicy.Name}} Health={{.State.Health.Status}}"
+```
+
+The container uses the `unless-stopped` restart policy to automatically restart unless it has been explicitly stopped.
+
+### Docker Configuration
+
+- `Dockerfile` defines the application image, dependencies, startup command, and health check.
+- `.dockerignore` excludes unnecessary files and sensitive local configuration from the build context.
+- `.streamlit/config.toml` configures server security, browser telemetry, and application behavior.
+- `.env` supplies Databricks credentials at runtime and is excluded from version control.
+
 ### Useful Docker Commands
 
 | Operation | Command |
@@ -462,6 +490,7 @@ healthy
 | Stop container | `docker stop ecommerce-dashboard` |
 | Start existing container | `docker start ecommerce-dashboard` |
 | Restart container | `docker restart ecommerce-dashboard` |
+| Check health | `docker inspect --format="{{.State.Health.Status}}" ecommerce-dashboard` |
 | Remove container | `docker rm -f ecommerce-dashboard` |
 
 ## 11. Experiment Tracking and Model Management

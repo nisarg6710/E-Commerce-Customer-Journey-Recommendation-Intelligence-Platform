@@ -10,6 +10,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 # Copy application code
 COPY app.py .
+COPY .streamlit/ .streamlit/
 
 # Streamlit configuration
 ENV STREAMLIT_SERVER_PORT=8501

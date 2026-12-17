@@ -1,5 +1,7 @@
 import os
 
+import logging
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -7,6 +9,17 @@ from databricks import sql
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+)
+
+logger = logging.getLogger("ecommerce_dashboard")
+
+# Reduce verbose Databricks connector logs
+logging.getLogger("databricks").setLevel(logging.WARNING)
 
 st.set_page_config(
     page_title="E-Commerce Intelligence",
@@ -625,8 +638,15 @@ try:
         max_value=max_date,
     )
 
-    if isinstance(selected_dates, tuple) and len(selected_dates) == 2:
-        start_date, end_date = selected_dates
+    if isinstance(selected_dates, (tuple, list)):
+        if len(selected_dates) == 2:
+            start_date, end_date = selected_dates
+        elif len(selected_dates) == 1:
+            st.info("Please select an end date to complete the date range.")
+            st.stop()
+        else:
+            st.info("Please select a date range.")
+            st.stop()
     else:
         start_date = selected_dates
         end_date = selected_dates
@@ -1691,12 +1711,15 @@ try:
 
 
 
-except Exception as exc:
-    st.error("Unable to load dashboard data from Databricks.")
+except Exception:
+    logger.exception("Dashboard execution failed.")
+
+    st.error("Unable to load dashboard data.")
+
     st.caption(
-        "Check your SQL Warehouse status, credentials, and table permissions."
+        "Please try again later. If the issue persists, "
+        "contact the application administrator."
     )
-    st.code(f"{type(exc).__name__}: {exc}")
 
 
 ## python -m streamlit run app.py
