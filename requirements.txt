@@ -1,1 +1,5 @@
-ipykernel
+streamlit==1.66.1
+pandas==2.3.1
+plotly==6.3.0
+databricks-sql-connector==4.7.0
+python-dotenv==1.2.3
