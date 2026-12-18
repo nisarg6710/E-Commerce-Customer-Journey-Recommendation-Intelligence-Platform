@@ -493,6 +493,41 @@ The container uses the `unless-stopped` restart policy to automatically restart 
 | Check health | `docker inspect --format="{{.State.Health.Status}}" ecommerce-dashboard` |
 | Remove container | `docker rm -f ecommerce-dashboard` |
 
+
+### Cloud Deployment — Render
+
+The Streamlit dashboard is publicly deployed using Render's Docker-based web service.
+
+**Live Application:**
+
+https://ecommerce-customer-journey-dashboard.onrender.com/
+
+**Deployment Configuration:**
+
+- Hosting Platform: Render
+- Deployment Method: Dockerfile
+- Source Repository: GitHub
+- Deployment Branch: `main`
+- Compute: Free instance (512 MB RAM)
+- Region: Singapore
+- Application Port: Dynamically assigned by Render
+- Health Check: `/_stcore/health`
+- Data Backend: Databricks SQL Warehouse
+- Secrets Management: Render Environment Variables
+
+**Deployment Architecture:**
+
+GitHub Repository → Render Docker Build → Streamlit Dashboard → Databricks SQL Warehouse → Gold Delta Tables
+
+**Free-Tier Considerations:**
+
+- The service may sleep after inactivity.
+- Initial requests after inactivity may take longer.
+- The local filesystem is ephemeral.
+- Databricks remains responsible for data processing, storage, and ML workloads.
+
+
+
 ## 11. Experiment Tracking and Model Management
 
 MLflow was used to track model experiments and persist selected model artifacts.
